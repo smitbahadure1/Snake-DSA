@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Snake / DSA — Interactive Data Structures Lab</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="project-index">DSA—05</span>
+      <h1>Snake Game &amp; Live Data Structures</h1>
+    </div>
+
+    <div class="topbar-right">
+      <button id="openGuideBtn" class="btn btn-outline" type="button">
+        Presentation Guide
+      </button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- LEFT COLUMN: PLAYABLE ARCADE MODULE -->
+    <section class="pane game-pane" aria-label="Snake Game">
+      <div class="metrics-strip">
+        <div class="metric">
+          <span class="metric-label">Score</span>
+          <strong id="scoreValue" class="metric-num">0</strong>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Best</span>
+          <strong id="highScoreValue" class="metric-num">0</strong>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Length</span>
+          <strong id="lengthValue" class="metric-num">3</strong>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Speed</span>
+          <strong id="levelValue" class="metric-num">1.0x</strong>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <label class="field">
+          <span>Player</span>
+          <input
+            id="playerNameInput"
+            type="text"
+            maxlength="16"
+            placeholder="Your name"
+            value="Player 1"
+          />
+        </label>
+
+        <label class="field">
+          <span>Pace</span>
+          <select id="difficultySelect">
+            <option value="easy">Easy</option>
+            <option value="normal" selected>Normal</option>
+            <option value="hard">Hard</option>
+          </select>
+        </label>
+
+        <div class="toolbar-btns">
+          <button id="startPauseBtn" class="btn btn-solid" type="button">Start</button>
+          <button id="restartBtn" class="btn btn-outline" type="button">Reset</button>
+        </div>
+      </div>
+
+      <div class="screen-frame">
+        <div class="canvas-wrapper">
+          <canvas id="gameCanvas" width="480" height="480" aria-label="Snake Game Board"></canvas>
+
+          <div id="boardOverlay" class="board-overlay">
+            <div class="overlay-card">
+              <span id="overlayTag" class="overlay-tag">STANDBY</span>
+              <h2 id="overlayTitle">Press Start to Play</h2>
+              <p id="overlayMessage">
+                Use Arrow keys or W A S D to steer. Every move updates the 2D Array, Linked List, Queue, Search, and Sort panels live.
+              </p>
+              <div id="overlaySummary" class="overlay-summary hidden">
+                <div><span>Score</span><strong id="finalScoreText">0</strong></div>
+                <div><span>Length</span><strong id="finalLengthText">3</strong></div>
+                <div><span>Cause</span><strong id="collisionReasonText">—</strong></div>
+              </div>
+              <div class="overlay-actions">
+                <button id="overlayPrimaryBtn" class="btn btn-solid" type="button">Start Game</button>
+                <button id="saveScoreBtn" class="btn btn-outline hidden" type="button">
+                  Save to Leaderboard
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="deck-footer">
+        <div class="dpad" aria-label="Direction Controls">
+          <button class="dpad-btn dpad-up" data-dir="UP" type="button" aria-label="Move Up">↑</button>
+          <button class="dpad-btn dpad-left" data-dir="LEFT" type="button" aria-label="Move Left">←</button>
+          <button class="dpad-btn dpad-down" data-dir="DOWN" type="button" aria-label="Move Down">↓</button>
+          <button class="dpad-btn dpad-right" data-dir="RIGHT" type="button" aria-label="Move Right">→</button>
+        </div>
+
+        <div class="footer-notes">
+          <p><kbd>Arrows</kbd> / <kbd>WASD</kbd> Move &nbsp;·&nbsp; <kbd>Space</kbd> Pause &nbsp;·&nbsp; <kbd>R</kbd> Reset</p>
+          <p id="gameStatusLine" class="status-line">Ready — press Start or any direction key</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: LIVE DSA TELEMETRY -->
+    <section class="pane dsa-pane" aria-label="DSA Telemetry">
+      <div class="pane-head">
+        <div>
+          <h2>Data Structures &amp; Algorithms</h2>
+          <p>Live state updated on every game tick</p>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Inspector Tabs">
+          <button class="tab-btn active" data-tab="all" role="tab" aria-selected="true" type="button">All</button>
+          <button class="tab-btn" data-tab="board" role="tab" aria-selected="false" type="button">2D Array</button>
+          <button class="tab-btn" data-tab="structures" role="tab" aria-selected="false" type="button">List &amp; Queue</button>
+          <button class="tab-btn" data-tab="leaderboard" role="tab" aria-selected="false" type="button">Leaderboard</button>
+        </div>
+      </div>
+
+      <div class="inspector-list">
+        <!-- 1. 2D ARRAY -->
+        <article class="dsa-block" data-section="board">
+          <div class="block-head">
+            <div class="block-title">
+              <span class="num-tag">01</span>
+              <h3>2D Array — <code>grid[16][16]</code></h3>
+            </div>
+            <span class="o-tag">O(1) lookup</span>
+          </div>
+          <p class="block-desc">
+            Matrix storing each cell: <code>0</code> empty, <code>1</code> body, <code>2</code> head, <code>3</code> food. Used for instant wall &amp; collision checks.
+          </p>
+          <div class="kv-row">
+            <span>Head <strong id="headCoordText">(8, 8)</strong></span>
+            <span>Food <strong id="foodCoordText">(—)</strong></span>
+            <span>Occupied <strong id="occupiedCountText">3 / 256</strong></span>
+          </div>
+          <div id="matrixPreview" class="matrix-preview" aria-label="Live 2D Array"></div>
+        </article>
+
+        <!-- 2. LINKED LIST -->
+        <article class="dsa-block" data-section="structures">
+          <div class="block-head">
+            <div class="block-title">
+              <span class="num-tag">02</span>
+              <h3>Doubly Linked List — Snake Body</h3>
+            </div>
+            <span class="o-tag">O(1) head/tail</span>
+          </div>
+          <p class="block-desc">
+            Adds a new <code>HEAD</code> on every step and removes <code>TAIL</code>—unless eating food, which keeps the tail to grow dynamically.
+          </p>
+          <div class="kv-row">
+            <span>Nodes <strong id="llLengthText">3</strong></span>
+            <span>Op <strong id="llActionText">Initialized 3 nodes</strong></span>
+          </div>
+          <div id="linkedListView" class="linked-list-view" aria-live="polite"></div>
+        </article>
+
+        <!-- 3. QUEUE -->
+        <article class="dsa-block" data-section="structures">
+          <div class="block-head">
+            <div class="block-title">
+              <span class="num-tag">03</span>
+              <h3>FIFO Queue — Input Buffer</h3>
+            </div>
+            <span class="o-tag">First-In, First-Out</span>
+          </div>
+          <p class="block-desc">
+            Queues rapid keystrokes in order and blocks illegal 180° self-reversals.
+          </p>
+          <div class="kv-row">
+            <span>Queued <strong id="queueSizeText">0 / 4</strong></span>
+            <span>Active <strong id="lastMoveText">RIGHT</strong></span>
+            <span>180° Blocked <strong id="blockedTurnText">0</strong></span>
+          </div>
+          <div id="queueView" class="queue-view"></div>
+        </article>
+
+        <!-- 4. SEARCHING ALGORITHM -->
+        <article class="dsa-block" data-section="board">
+          <div class="block-head">
+            <div class="block-title">
+              <span class="num-tag">04</span>
+              <h3>Searching — Food Placement</h3>
+            </div>
+            <select id="searchAlgoSelect" class="compact-select" aria-label="Searching Algorithm">
+              <option value="linear" selected>Linear Scan</option>
+              <option value="binary">Binary Search</option>
+            </select>
+          </div>
+          <p class="block-desc">
+            Finds free cells on the 2D board so food never spawns under the snake.
+          </p>
+          <div class="telemetry-line">
+            <span id="searchSummaryText">Waiting for game start...</span>
+          </div>
+        </article>
+
+        <!-- 5. SORTING ALGORITHM + LEADERBOARD -->
+        <article class="dsa-block" data-section="leaderboard">
+          <div class="block-head">
+            <div class="block-title">
+              <span class="num-tag">05</span>
+              <h3>Sorting — High Score Leaderboard</h3>
+            </div>
+            <select id="sortAlgoSelect" class="compact-select" aria-label="Sorting Algorithm">
+              <option value="merge" selected>Merge Sort</option>
+              <option value="quick">Quick Sort</option>
+              <option value="bubble">Bubble Sort</option>
+            </select>
+          </div>
+          <div class="kv-row">
+            <span>Run <strong id="sortStatsText">—</strong></span>
+            <button id="clearLeaderboardBtn" class="text-btn" type="button">Reset scores</button>
+          </div>
+          <div class="table-wrap">
+            <table class="leaderboard-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Player</th>
+                  <th>Score</th>
+                  <th>Len</th>
+                  <th>Pace</th>
+                </tr>
+              </thead>
+              <tbody id="leaderboardBody"></tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- PRESENTATION / VIVA GUIDE MODAL -->
+  <div id="guideModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+    <div class="modal-backdrop" id="guideBackdrop"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="guideTitle">How to Explain This Project</h2>
+        <button id="closeGuideBtn" class="btn btn-outline" type="button">Close</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="guide-section">
+          <h3>Project Summary</h3>
+          <p>
+            "This project demonstrates how five core Data Structures &amp; Algorithms—<strong>2D Arrays, Linked Lists, Queues, Searching, and Sorting</strong>—work together inside a real-time Snake game."
+          </p>
+        </div>
+
+        <div class="guide-grid">
+          <div class="guide-row">
+            <strong>01 · 2D Array</strong>
+            <span>Stores the 16×16 board as rows and columns (<code>0</code> empty, <code>1</code> body, <code>2</code> head, <code>3</code> food) for instant collision detection.</span>
+          </div>
+          <div class="guide-row">
+            <strong>02 · Linked List</strong>
+            <span>Connects snake segments as nodes. Moving adds a head and drops the tail; eating skips dropping the tail so the snake grows.</span>
+          </div>
+          <div class="guide-row">
+            <strong>03 · Queue (FIFO)</strong>
+            <span>Buffers rapid key presses in First-In, First-Out order so turns never get lost or reverse into the snake itself.</span>
+          </div>
+          <div class="guide-row">
+            <strong>04 · Searching</strong>
+            <span>Scans the 2D array (Linear Scan or Binary Search) to find valid empty coordinates before placing new food.</span>
+          </div>
+          <div class="guide-row">
+            <strong>05 · Sorting</strong>
+            <span>Arranges saved scores from highest to lowest using Merge Sort, Quick Sort, or Bubble Sort.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/dsa/arrayBoard.js"></script>
+  <script src="js/dsa/linkedList.js"></script>
+  <script src="js/dsa/queue.js"></script>
+  <script src="js/dsa/search.js"></script>
+  <script src="js/dsa/sort.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>
